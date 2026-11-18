@@ -31,13 +31,13 @@ let package = Package(
         // release. Each release fills in their urls and checksums.
         .binaryTarget(
             name: "RevragEmbed",
-            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.0.0-beta.1/RevragEmbed.xcframework.zip", // url:RevragEmbed
-            checksum: "afba682772a8d65cd7fc99af337bb97b026595aa0d5f68411add73ef8215c2c7" // checksum:RevragEmbed
+            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.0.0-beta.2/RevragEmbed.xcframework.zip", // url:RevragEmbed
+            checksum: "f7b6579564c81bf8a50b4777053536243bb172f7472189ea656f6a1e6091ebc1" // checksum:RevragEmbed
         ),
         .binaryTarget(
             name: "EmbedCore",
-            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.0.0-beta.1/EmbedCore.xcframework.zip", // url:EmbedCore
-            checksum: "671e71bc159a5e16084267ae0820a6ad4bd7e6d4aa79abd80efb0fbb666eb969" // checksum:EmbedCore
+            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.0.0-beta.2/EmbedCore.xcframework.zip", // url:EmbedCore
+            checksum: "a89f2702e2980608393add370cbd77ac9927e6a0610bec31d4201b4f95f022d0" // checksum:EmbedCore
         ),
         // A binary target can't declare dependencies, so this empty target carries them:
         // the customer's app links RevragEmbed against these. Keep the list the same as
