@@ -1,0 +1,65 @@
+Revrag Embed iOS SDK License
+
+Copyright (c) 2026 Revrag AI Technology Private Limited. All rights reserved.
+
+This software development kit, including its compiled libraries,
+package manifest, documentation and assets (the "SDK"), is owned by
+Revrag AI Technology Private Limited ("Revrag"). It is licensed, not
+sold. The SDK is distributed in compiled form. Its source code is not
+included and is not licensed to you.
+
+1. Who may use the SDK
+   You may use the SDK only if you have a current agreement with
+   Revrag for the Revrag service (the "Agreement"), and only while
+   the Agreement is in effect.
+
+2. What you may do
+   You may copy the unmodified SDK into your applications, solely to
+   connect them to the Revrag service, and distribute it only as part
+   of those applications.
+
+3. What you may not do
+   Except as section 2 allows, you may not:
+   a) copy, modify, adapt or create derivative works of the SDK;
+   b) use any part of the SDK outside the Revrag service, or to build
+      a product that competes with it;
+   c) reverse engineer, decompile or disassemble the SDK, except where
+      applicable law does not allow this restriction;
+   d) sell, sublicense, rent, publish or redistribute the SDK on its
+      own;
+   e) remove or change this license, any copyright notice, or the
+      third-party notices.
+
+4. Ownership
+   Revrag keeps all rights, title and interest in the SDK. No rights
+   are granted except those stated in this license.
+
+5. Third-party software
+   The SDK includes open-source components that remain under their
+   own licenses, listed in the THIRD_PARTY_NOTICES file distributed
+   with the SDK. This license does not limit your rights under those
+   licenses.
+
+6. Termination
+   This license ends automatically if you break its terms or the
+   Agreement ends. You must then stop using the SDK and remove it from
+   future versions of your applications.
+
+7. No warranty
+   The SDK is provided "as is", without warranties of any kind,
+   express or implied, including merchantability, fitness for a
+   particular purpose and non-infringement.
+
+8. Limitation of liability
+   To the extent permitted by law, Revrag is not liable for any
+   indirect, incidental, special or consequential damages arising from
+   the use of the SDK.
+
+9. Governing law
+   This license is governed by the laws of India. The courts of India
+   have exclusive jurisdiction over any dispute about it.
+   If this license conflicts with the Agreement, the Agreement
+   prevails.
+
+10. Contact
+    Questions about this license: contact@revrag.ai
