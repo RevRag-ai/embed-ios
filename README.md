@@ -2,6 +2,8 @@
 
 Adds the Revrag AI voice agent to your iOS app: a floating widget your users tap to talk to the agent.
 
+Full integration guide: [docs.revrag.ai/embed/integration/ios](https://docs.revrag.ai/embed/integration/ios)
+
 ## Requirements
 
 - iOS 16 or later
@@ -16,14 +18,14 @@ The SDK is distributed with Swift Package Manager.
 
 1. File → Add Package Dependencies…
 2. Enter `https://github.com/RevRag-ai/embed-ios`
-3. Choose **Up to Next Major Version**, type `1.0.0-beta.1` as the version, then add the `RevragEmbed`
-   library to your app target.
+3. Choose **Up to Next Major Version** from `1.0.0`, then add the `RevragEmbed` library to your app
+   target.
 
 ### Package.swift
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/RevRag-ai/embed-ios.git", from: "1.0.0-beta.1")
+    .package(url: "https://github.com/RevRag-ai/embed-ios.git", from: "1.0.0")
 ],
 targets: [
     .target(
@@ -33,14 +35,15 @@ targets: [
 ]
 ```
 
-The SDK is in beta. A version rule that starts at `1.0.0-beta.1` gets each later beta and moves to
-1.0.0 when it ships. A rule that starts at `1.0.0` finds nothing until then.
+Coming from a beta: a version rule that starts at `1.0.0-beta.1` already includes 1.0.0, so the next
+package update (File → Packages → Update to Latest Package Versions) moves your app to it.
 
 ### Apps that use CocoaPods
 
 Keep your Podfile and add the package with Swift Package Manager as above; the two work side by
 side. If your Podfile already includes LiveKit, move LiveKit to Swift Package Manager too, or your
 app will contain two copies of it.
+
 
 ## Microphone permission
 
@@ -57,7 +60,8 @@ microphone:
 ```swift
 import RevragEmbed
 
-// 1. At app launch
+// 1. At app launch. Returns false when the SDK can't reach Revrag (for example offline):
+//    then call it again later, for example when the app returns to the foreground.
 await EmbedSDK.shared.initialize(apiKey: "YOUR_API_KEY")
 
 // 2a. SwiftUI: once on the root view, then each screen names itself
@@ -68,9 +72,15 @@ HomeView().embedScreen("Home")
 let handle = EmbedSDK.shared.attach(to: windowScene)
 handle.setCurrentScreen("Home")
 
-// 3. Identify the user
+// 3. Identify the user, after every login
 EmbedSDK.shared.event(.userData, data: ["app_user_id": "u_123"])
+
+// 4. On logout or account change
+await EmbedSDK.shared.clearUserSession()
 ```
+
+A user id sent before `initialize` has succeeded is kept, and the SDK sends it once `initialize`
+succeeds. A call needs both a successful `initialize` and a user id.
 
 Objective-C:
 
@@ -80,6 +90,9 @@ Objective-C:
 [REEmbedSDK.shared initializeWithApiKey:@"YOUR_API_KEY" completionHandler:^(BOOL started) {}];
 REOverlayHandle *handle = [REEmbedSDK.shared attachTo:windowScene];
 [REEmbedSDK.shared event:REEventKey.userData data:@{@"app_user_id": @"u_123"}];
+
+// On logout or account change
+[REEmbedSDK.shared clearUserSessionWithCompletionHandler:^(BOOL hadUser) {}];
 ```
 
 ## SwiftUI screen reading (build step)
@@ -101,6 +114,9 @@ carries (`tools/` in the package). UIKit apps don't need it. Add it once:
    files are never changed (the build compiles rewritten copies). With several app targets, run it
    once per target.
 
+The step rewrites the Swift files of your app target. SwiftUI views in your own local Swift
+packages can opt into the [package build plugin](Tools/SwiftUILiveTree/package-targets.md).
+
 If your packages live somewhere else (for example `-clonedSourcePackagesDirPath` on CI), set the
 build setting `REVRAG_LIVE_TREE_INSTRUMENTER` to the full path of
 `tools/revrag-live-tree-instrument`. If the build can't find the tool, it stops with
@@ -109,6 +125,62 @@ SDK, clean the build folder once (Product → Clean Build Folder), so every file
 the new version of the tool. To remove the step,
 run the same command with `--uninstall` instead of `--sources YourApp`, for each target.
 
+### SwiftUI overlays
+
+The agent doesn't read what an `.overlay` covers, because the user can't see it either. When the
+SDK can measure the area an overlay draws, only that area counts as covered. Otherwise the
+overlay's whole frame counts, so a mostly transparent overlay, such as a toast container that
+fills the screen, can hide the whole screen from the agent. While a debugger is attached, the SDK
+names such an overlay in the console, once per launch:
+
+```text
+[RevragEmbed] Screen content was filtered out under the unmeasured .overlay at ToastHost.swift:12:9. See SwiftUI overlays in the SDK README.
+```
+
+Open that line and find your case:
+
+1. **The overlay hides the content from the user too**, such as a loading screen or an opaque
+   cover. No change is needed.
+2. **The content under the overlay stays visible, and taps should reach it**, such as a watermark
+   or a gradient. End the overlay's content with `.allowsHitTesting(false)`, as the only statement
+   in the closure:
+
+   ```swift
+   .overlay { Watermark().allowsHitTesting(false) }
+   ```
+
+   This also changes what the user can tap: the overlay stops receiving taps.
+3. **The overlay sometimes shows something the user can tap**, such as a toast or a banner. The
+   SDK measures it when all three hold:
+   - The closure holds one view and nothing else: `.overlay { ToastHost() }`.
+   - That view's `body` is a `ZStack` followed only by `.frame`, `.animation` or
+     `.allowsHitTesting`, with at least one `.frame`.
+   - The build step rewrites the view's file. It rewrites the Swift files in the folder you passed
+     as `--sources`. For a file in your own Swift package, opt the package into the
+     [package build plugin](Tools/SwiftUILiveTree/package-targets.md).
+
+   ```swift
+   struct ToastHost: View {
+       let toast: Toast?
+
+       var body: some View {
+           ZStack {
+               if let toast { ToastView(toast: toast) }
+           }
+           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+       }
+   }
+   ```
+4. **The overlay's view comes from another package.** If that package ships source, its maintainer
+   can opt it into the package build plugin. If it ships compiled, the SDK can't measure it. When
+   the overlay is decorative and your app makes the `.overlay` call, case 2 still applies.
+
+## Documentation and support
+
+- Integration guide: https://docs.revrag.ai/embed/integration/ios
+- What changed in each version: [CHANGELOG](CHANGELOG.md)
+- Questions: contact@revrag.ai
+
 ## License
 
-See [LICENSE](LICENSE).
+See [LICENSE](LICENSE). Third-party software in the SDK: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).

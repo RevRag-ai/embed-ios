@@ -91,6 +91,16 @@ websocket-serialization).
 
 **Scope:** the file `PlaywriteNZ-ExtraLight.ttf` in the SDK's resources, used unmodified.
 
+### swift-syntax 604.0.0
+
+**Source:** https://github.com/swiftlang/swift-syntax<br>
+**License:** Apache License 2.0 with Runtime Library Exception<br>
+**Copyright:** © Apple Inc. and the Swift project authors
+
+**Scope:** compiled into the SwiftUI build tool (`tools/revrag-live-tree-instrument` in
+`RevragEmbed.xcframework.zip`, and `RevragInstrumenter.artifactbundle.zip`), which runs on your Mac
+while your app builds. It is not part of the app you ship.
+
 ---
 
 ## Not included in this SDK
