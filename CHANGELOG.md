@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0
+
+### Changes since 1.0.0
+
+- UIKit and mixed UIKit/SwiftUI apps get screen names without code. A screen is named after its
+  view controller (`CheckoutViewController` → `Checkout`), or after the SwiftUI view a
+  `UIHostingController` shows; tab bars, navigation and split views are looked through. Before,
+  a UIKit app that did not call `setCurrentScreen` had one screen, "root", for the whole session.
+- Once your app calls `setCurrentScreen`, the SDK names no screen itself for the rest of the
+  session. Names from the SwiftUI build step now stop too.
+- Live captions show their first line in full again. In 1.0.0 the top of the first line was cut off.
+
+### Moving from 1.0.0
+
+A call ends when the user moves to another screen, unless both screens are in one `.continuous`
+group, as on Android. A UIKit app that did not name its screens had one screen, so its calls never
+ended on navigation; with screen names, they do. To keep calls across screens, put those screens
+in one continuous group (README, "Screen names").
+
 ## 1.0.0
 
 First stable release of RevragEmbed for iOS. Requires iOS 16 or later and Xcode 26 or later;

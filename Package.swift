@@ -32,20 +32,20 @@ let package = Package(
         .plugin(name: "RevragSwiftUI", capability: .buildTool(), dependencies: ["RevragInstrumenter"]),
         .binaryTarget(
             name: "RevragInstrumenter",
-            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.0.0/RevragInstrumenter.artifactbundle.zip", // url:RevragInstrumenter
-            checksum: "41b8fd8cb91152881909632bfd127dc366660048db4a166dced8ff68df6182f2" // checksum:RevragInstrumenter
+            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.1.0/RevragInstrumenter.artifactbundle.zip", // url:RevragInstrumenter
+            checksum: "54dacbbf0a82584a6941d05b8a082c479abab8b36d03c2d5a2d17cbf509f03bf" // checksum:RevragInstrumenter
         ),
         // The SDK ships compiled (DECISIONS D22): two XCFrameworks attached to each GitHub
         // release. Each release fills in their urls and checksums.
         .binaryTarget(
             name: "RevragEmbed",
-            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.0.0/RevragEmbed.xcframework.zip", // url:RevragEmbed
-            checksum: "70908e931f5a867984d03b60b7a3b23039e2dd78d6ac9eb803cc1ba226067663" // checksum:RevragEmbed
+            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.1.0/RevragEmbed.xcframework.zip", // url:RevragEmbed
+            checksum: "dcd7ac53de874b31a1b25aaa57a22057a47f43e1e15c70cee30d1b42897f9d4f" // checksum:RevragEmbed
         ),
         .binaryTarget(
             name: "EmbedCore",
-            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.0.0/EmbedCore.xcframework.zip", // url:EmbedCore
-            checksum: "dc68fc5761f94346dc19d89985e9a2797d47c9164f03f29c2fc89e2bfd48de23" // checksum:EmbedCore
+            url: "https://github.com/RevRag-ai/embed-ios/releases/download/1.1.0/EmbedCore.xcframework.zip", // url:EmbedCore
+            checksum: "5d5bc898b273eb663c3d8f6e2cafb261eb10936a34c3a2aa33c57759e1ab4659" // checksum:EmbedCore
         ),
         // A binary target can't declare dependencies, so this empty target carries them:
         // the customer's app links RevragEmbed against these. Keep the list the same as

@@ -68,9 +68,10 @@ await EmbedSDK.shared.initialize(apiKey: "YOUR_API_KEY")
 ContentView().embedProvider()
 HomeView().embedScreen("Home")
 
-// 2b. UIKit: once per window scene
+// 2b. UIKit: once per window scene. Screens are named after their view controller, and a
+//     call ends when the screen changes unless both screens are in one continuous group
+//     (see "Screen names"). Call setCurrentScreen only to choose the names yourself.
 let handle = EmbedSDK.shared.attach(to: windowScene)
-handle.setCurrentScreen("Home")
 
 // 3. Identify the user, after every login
 EmbedSDK.shared.event(.userData, data: ["app_user_id": "u_123"])
@@ -94,6 +95,45 @@ REOverlayHandle *handle = [REEmbedSDK.shared attachTo:windowScene];
 // On logout or account change
 [REEmbedSDK.shared clearUserSessionWithCompletionHandler:^(BOOL hadUser) {}];
 ```
+
+## Screen names
+
+The widget's screen rules, the agent's view of the app and its call follow the name of the screen
+the user is on. The SDK picks that name from the first source that applies:
+
+1. `.embedScreen("Name")` on a SwiftUI view that is on screen.
+2. The struct name the SwiftUI build step writes (see below).
+3. The view controller in front: a navigation controller passed to `attach` names its screens by
+   their title; any other screen is named after its class without "ViewController"
+   (`CheckoutViewController` → `Checkout`), or after the SwiftUI view a `UIHostingController`
+   shows. Tab bars, navigation and split views are looked through to the screen they show;
+   alerts and small popovers are part of the screen under them.
+
+Call `handle.setCurrentScreen("Name")` to choose the names yourself. The first call turns the
+automatic names off for the rest of the session, so an app that names screens names all of them.
+Make the first call right after `attach`: if it comes later, for example from `viewDidAppear`, the
+screen showing at launch is first reported under its automatic name.
+Name a place inside a screen that has no view controller of its own (a segment, a tab drawn by
+the screen itself, a web page) with `setSubScreen`.
+
+Moving to another screen ends a call, unless both screens are in one `.continuous` group of
+`EmbedButtonVisibilityConfig`. Put the screens a call should continue across, such as the tabs
+of a tab bar, in one continuous group:
+
+```swift
+let rules = EmbedButtonVisibilityConfig(groups: [
+    EmbedButtonGroupConfig(id: "tabs", screens: ["Home", "Search", "Profile"], continuity: .continuous)
+])
+let handle = EmbedSDK.shared.attach(to: windowScene, visibilityConfig: rules, accentColor: nil,
+                                    navigationController: nil)
+```
+
+A group also decides where the widget shows: once you configure a group, the widget hides on a
+screen that is in no group, and a call ends there. List every screen the widget should show on,
+using the names the console prints.
+
+To see the names the SDK picks, run the app from Xcode: each screen change prints a line such
+as `[RevragEmbed] screen Home#1 → Search#2 (auto) …`.
 
 ## SwiftUI screen reading (build step)
 
