@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1-beta.1
+
+A pre-release for testing. Its frameworks report version `1.1.1-beta.1`, which App Store upload
+may reject; ship your app with 1.1.1.
+
+### Fixed
+
+- Apps whose minimum iOS is above 16.0 now pass TestFlight and App Store upload. In 1.0.0 and
+  1.1.0, upload rejected `RevragEmbed.framework`: Xcode put a placeholder binary built for the
+  app's minimum iOS into the app's copy of the framework, while its `Info.plist` said 16.0. If you
+  added a build step that rewrites that `Info.plist`, remove it after updating.
+
 ## 1.1.0
 
 ### Changes since 1.0.0
